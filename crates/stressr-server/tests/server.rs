@@ -50,8 +50,12 @@ async fn start(token: Option<&str>, allow: Vec<String>, max_concurrent: usize) -
     Server { addr, token: token.map(str::to_string), dir }
 }
 
-fn rand_id() -> u128 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+/// Unique per call. The clock alone is not enough: on Windows two tests starting in the same
+/// instant can read the same time and would then share one data directory.
+fn rand_id() -> String {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    format!("{nanos}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
 }
 
 impl Server {
