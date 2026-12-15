@@ -1,5 +1,5 @@
 # From a checkout:   STRESSR_TOKEN=change-me docker compose up -d --build
-# From the registry: STRESSR_IMAGE=ghcr.io/<owner>/stressr:latest STRESSR_TOKEN=change-me docker compose up -d --no-build
+# From the registry: STRESSR_IMAGE=ghcr.io/<owner>/stressr:edge STRESSR_TOKEN=change-me docker compose up -d --no-build
 #   (docker login ghcr.io first; see .github/workflows/docker.yml)
 services:
   stressr:
