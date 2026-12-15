@@ -1,4 +1,4 @@
-//! stressr as a shared service. See `docs/server.md`.
+//! stressr as a shared service. See https://stressr.dev/server-api/.
 
 mod api;
 mod jsonout;

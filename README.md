@@ -228,7 +228,7 @@ build from source with `cargo build --release -p stressr-cli`.
 ## Shared server and CI
 
 Nobody has to run a load test from their laptop. `stressr serve` runs stressr as a service with a web dashboard,
-a JSON API, run history, schedules and baseline comparison. Design and API: [docs/server.md](docs/server.md).
+a JSON API, run history, schedules and baseline comparison. Design and API: [stressr.dev/server-api](https://stressr.dev/server-api/).
 
 ```
 stressr serve --data-dir ./stressr-data --listen 0.0.0.0:7070 --token $STRESSR_TOKEN \
@@ -239,7 +239,7 @@ stressr serve --data-dir ./stressr-data --listen 0.0.0.0:7070 --token $STRESSR_T
 - `--allow-target` (repeatable, `*.example.com` works) limits which hosts anyone can aim load at.
 - One run at a time by default (`--max-concurrent`), because two load tests on one machine distort each other.
 - Uploaded scenarios cannot use `hooks`, `payload` files or file uploads, since those read the server's disk.
-- Docker: `STRESSR_TOKEN=change-me docker compose up -d --build` (see `docker-compose.yml`). The image has a health check and stops cleanly on SIGTERM. Running it on AWS: [docs/deploy-aws.md](docs/deploy-aws.md).
+- Docker: `STRESSR_TOKEN=change-me docker compose up -d --build` (see `docker-compose.yml`). The image has a health check and stops cleanly on SIGTERM. Running it on AWS: [stressr.dev/deploy-aws](https://stressr.dev/deploy-aws/).
 - On another machine, without the source: `ghcr.io/<owner>/stressr` is published after the image passes a smoke test (see `.github/workflows/docker.yml`): `:edge` follows `main`, and a `v1.2.3` tag publishes `:1.2.3` and `:latest`. For a private package, `docker login ghcr.io` first, then `STRESSR_IMAGE=ghcr.io/<owner>/stressr:edge STRESSR_TOKEN=... docker compose up -d --no-build`. Without a registry: `docker save stressr -o stressr.tar` here and `docker load -i stressr.tar` there.
 - Use HTTPS in front of it (a reverse proxy) on a real network. The token is one shared secret, not user accounts.
 
