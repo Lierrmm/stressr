@@ -1,16 +1,16 @@
 # stressr
 
-Fast, open-model HTTP load testing in Rust.
+Open-model HTTP load testing in Rust.
 
 ```
-crates/   metrics, engine, script (scenario parser), CLI
+crates/   metrics, engine, script (scenario parser), server, CLI, ui (desktop app)
 ```
 
 Licensed under Apache-2.0 (see `LICENSE`).
 
 stressr is free and maintained in spare time. If it is useful to you, you can [sponsor the project](https://github.com/sponsors/Lierrmm) (see [SPONSORS.md](SPONSORS.md)).
 
-## Spike
+## Quick start
 
 ```powershell
 cargo build --release

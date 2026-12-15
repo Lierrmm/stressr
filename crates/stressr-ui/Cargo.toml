@@ -3,6 +3,8 @@ name = "stressr-ui"
 version = "0.1.1"
 edition = "2024"
 license = "Apache-2.0"
+repository = "https://github.com/Lierrmm/stressr"
+homepage = "https://stressr.dev"
 description = "Desktop app for stressr: open a scenario, run it, watch it live"
 publish = false
 
