@@ -221,7 +221,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --release
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same on Linux, Windows and macOS. Pushing a tag like `v0.1.0` builds
+CI (`.github/workflows/ci.yml`) runs the same on Linux and Windows. Pushing a tag like `v0.1.0` builds
 Linux and Windows binaries and attaches them to a GitHub release (`.github/workflows/release.yml`). On a Mac,
 build from source with `cargo build --release -p stressr-cli`.
 
