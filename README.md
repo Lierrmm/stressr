@@ -8,6 +8,8 @@ crates/   metrics, engine, script (scenario parser), CLI
 
 Licensed under Apache-2.0 (see `LICENSE`).
 
+stressr is free and maintained in spare time. If it is useful to you, you can [sponsor the project](https://github.com/sponsors/Lierrmm).
+
 ## Spike
 
 ```powershell
