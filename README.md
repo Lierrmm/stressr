@@ -6,7 +6,7 @@ Fast, open-model HTTP load testing in Rust.
 crates/   metrics, engine, script (scenario parser), CLI
 ```
 
-Licensed under Apache-2.0 (see `LICENSE`). Paid support is optional.
+Licensed under Apache-2.0 (see `LICENSE`).
 
 ## Spike
 
