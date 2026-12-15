@@ -222,8 +222,8 @@ cargo test --workspace --release
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same on Linux, Windows and macOS. Pushing a tag like `v0.1.0` builds
-release binaries and attaches them to a GitHub release (`.github/workflows/release.yml`). Neither workflow has
-run yet, so expect to fix small things on the first push.
+Linux and Windows binaries and attaches them to a GitHub release (`.github/workflows/release.yml`). There is no
+macOS binary: on a Mac, build from source with `cargo build --release -p stressr-cli`.
 
 ## Shared server and CI
 

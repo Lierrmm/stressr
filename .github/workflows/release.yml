@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v0.1.0 to build binaries and attach them to a GitHub release.
+# Push a tag like v0.1.0 to build Linux and Windows binaries and attach them to a GitHub release.
+# There is no macOS binary: Mac users build from source (cargo build --release -p stressr-cli).
 on:
   push:
     tags: ["v*"]
@@ -18,7 +19,6 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, name: linux-x86_64, exe: stressr }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-x86_64, exe: stressr.exe }
-          - { os: macos-latest, target: aarch64-apple-darwin, name: macos-arm64, exe: stressr }
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
