@@ -1,0 +1,26 @@
+[package]
+name = "stressr-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Open-model (arrival-rate) HTTP load engine"
+
+[dependencies]
+stressr-metrics = { path = "../stressr-metrics" }
+stressr-script = { path = "../stressr-script" }
+tokio = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
+http-body-util = { workspace = true }
+bytes = { workspace = true }
+thiserror = { workspace = true }
+hyper-rustls = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+cookie = { workspace = true }
+url = { workspace = true }
+rquickjs = { workspace = true }
+sha2 = { workspace = true }
+hmac = { workspace = true }
+base64 = { workspace = true }

@@ -1,0 +1,63 @@
+# Runs against the built-in demo server:  stressr bench-server --port 8787
+config:
+  target: http://127.0.0.1:8787
+  phases:
+    - name: ramp
+      duration: 5s
+      arrivalRate: 20
+      rampTo: 100
+    - name: steady
+      duration: 5s
+      arrivalRate: 100
+  variables:
+    region: [eu, us]
+  payload:
+    path: users.csv
+    fields: [email, plan]
+    skipHeader: true
+    order: sequence
+  ensure:
+    maxErrorRate: 1
+    thresholds:
+      - http.response_time.p99: 250
+
+scenarios:
+  - name: browse
+    weight: 4
+    flow:
+      - get:
+          name: list products
+          url: /products
+          expect:
+            - statusCode: 200
+            - contentType: json
+            - hasProperty: items
+          capture:
+            - json: $.items[0].id
+              as: productId
+      - think: 0.1
+      - get:
+          name: product detail
+          url: /products/{{ productId }}
+          qs:
+            region: "{{ region }}"
+            user: "{{ email }}"
+          expect:
+            - equals: ["{{ productId }}", "42"]
+  - name: checkout
+    weight: 1
+    flow:
+      - post:
+          name: add to cart
+          url: /cart
+          json:
+            product: "{{ $randomNumber(1, 100) }}"
+            plan: "{{ plan }}"
+          capture:
+            json: $.cartId
+            as: cartId
+      - loop:
+          - get:
+              name: view cart
+              url: /cart/{{ cartId }}
+        count: 3

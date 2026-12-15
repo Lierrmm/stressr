@@ -1,0 +1,41 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/stressr-metrics",
+  "crates/stressr-engine",
+  "crates/stressr-script",
+  "crates/stressr-server",
+  "crates/stressr-cli",
+]
+# needs a newer Rust (GPUI); has its own workspace and lock file
+exclude = ["crates/stressr-ui"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net", "signal"] }
+hyper = { version = "1", features = ["http1", "http2", "client", "server"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "http2", "tokio"] }
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "http2", "tls12", "ring", "webpki-roots"] }
+http-body-util = "0.1"
+cookie = { version = "0.18", default-features = false }
+url = "2"
+rquickjs = { version = "0.9", default-features = false }
+sha2 = "0.10"
+hmac = "0.12"
+bytes = "1"
+hdrhistogram = "7"
+clap = { version = "4", features = ["derive", "env"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_norway = "0.9"
+regex = "1"
+base64 = "0.22"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

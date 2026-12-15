@@ -1,0 +1,19 @@
+[package]
+name = "stressr-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "stressr as a shared service: HTTP API, web dashboard, run history, schedules"
+
+[dependencies]
+stressr-engine = { path = "../stressr-engine" }
+stressr-script = { path = "../stressr-script" }
+stressr-metrics = { path = "../stressr-metrics" }
+tokio = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
+http-body-util = { workspace = true }
+bytes = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+url = { workspace = true }

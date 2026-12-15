@@ -1,0 +1,14 @@
+[package]
+name = "stressr-script"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "YAML scenario parser and validator for stressr"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_norway = { workspace = true }
+regex = { workspace = true }
+thiserror = { workspace = true }
+url = { workspace = true }

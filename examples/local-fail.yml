@@ -1,0 +1,27 @@
+# Deliberately failing: used to check expectations, errors and exit codes.
+config:
+  target: http://127.0.0.1:8787
+  phases:
+    - duration: 2s
+      arrivalRate: 50
+  ensure:
+    maxErrorRate: 5
+    thresholds:
+      - http.response_time.p99: 0.001
+scenarios:
+  - flow:
+      - get:
+          name: always 500
+          url: /status/500
+      - get:
+          name: expects 200 but gets 404
+          url: /status/404
+          expect:
+            - statusCode: 200
+      - get:
+          name: strict capture that finds nothing
+          url: /products
+          capture:
+            json: $.nothing.here
+            as: x
+      - get: { url: /never-reached }

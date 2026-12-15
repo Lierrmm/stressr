@@ -1,0 +1,4 @@
+target
+.git
+crates/stressr-ui
+*.md

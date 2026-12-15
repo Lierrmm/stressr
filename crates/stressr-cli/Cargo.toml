@@ -1,0 +1,23 @@
+[package]
+name = "stressr-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "stressr command line"
+
+[[bin]]
+name = "stressr"
+path = "src/main.rs"
+
+[dependencies]
+stressr-engine = { path = "../stressr-engine" }
+stressr-script = { path = "../stressr-script" }
+stressr-metrics = { path = "../stressr-metrics" }
+stressr-server = { path = "../stressr-server" }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
+http-body-util = { workspace = true }
+bytes = { workspace = true }
+clap = { workspace = true }

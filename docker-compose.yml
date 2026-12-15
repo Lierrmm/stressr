@@ -1,0 +1,19 @@
+# From a checkout:   STRESSR_TOKEN=change-me docker compose up -d --build
+# From the registry: STRESSR_IMAGE=ghcr.io/<owner>/stressr:latest STRESSR_TOKEN=change-me docker compose up -d --no-build
+#   (docker login ghcr.io first; see .github/workflows/docker.yml)
+services:
+  stressr:
+    build: .
+    image: ${STRESSR_IMAGE:-stressr}
+    restart: unless-stopped
+    ports:
+      - "7070:7070"
+    environment:
+      # required: the server refuses to listen on a network address without it
+      STRESSR_TOKEN: ${STRESSR_TOKEN:?set STRESSR_TOKEN}
+    # limit which hosts anyone can aim load at (add more --allow-target lines)
+    command: ["--allow-target", "${STRESSR_ALLOW_TARGET:-*.example.com}"]
+    volumes:
+      - stressr-data:/data
+volumes:
+  stressr-data:

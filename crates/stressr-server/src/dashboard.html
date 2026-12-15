@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stressr</title>
+<style>
+:root{--bg:#121316;--side:#0d0e10;--surface:#181a1e;--hi:#212328;--field:#0e0f12;--border:#272a30;--border2:#383c44;
+--text:#e6e7ea;--dim:#9a9fa9;--faint:#6b707a;--accent:#4a90d9;--good:#4fae80;--bad:#e0564e;--warn:#d4a23c;
+--mono:"Cascadia Mono",ui-monospace,Consolas,Menlo,monospace;--r:3px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+#side{width:196px;flex:none;background:var(--side);border-right:1px solid var(--border);padding:16px 0;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}
+#side .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;letter-spacing:.02em;padding:0 18px 18px;border-bottom:1px solid var(--border);margin-bottom:12px}
+#side .logo{width:9px;height:9px;border-radius:1px;background:var(--accent)}
+#side .cap{font-size:10px;letter-spacing:.1em;color:var(--faint);padding:6px 18px}
+.nav{display:block;padding:7px 18px;color:var(--dim);font-weight:500;border-left:2px solid transparent}
+.nav:hover{color:var(--text);background:#ffffff08}
+.nav.on{color:var(--text);background:#ffffff0c;border-left-color:var(--accent)}
+#status{margin-top:auto;font-size:11.5px;color:var(--dim);border-top:1px solid var(--border);padding:12px 18px}
+#status b{display:block;color:var(--text);font-weight:500}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-right:7px}
+#main{flex:1;min-width:0;padding:24px 32px 60px;max-width:1280px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:12.5px;margin:0;font-weight:600}
+.sub{color:var(--dim);margin-top:3px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;min-width:0}
+.card .sub{font-size:12px;margin:2px 0 12px;color:var(--faint)}
+.grid{display:grid;gap:12px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:1000px){.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g21{grid-template-columns:1fr}#side{display:none}#main{padding:18px 14px}}
+.tile{padding:14px 16px!important}
+.tile .k{font-size:10.5px;color:var(--faint);letter-spacing:.07em;text-transform:uppercase;font-weight:500}
+.tile .v{font:500 22px var(--mono);margin:7px 0 2px;letter-spacing:-.02em}
+.tile .n{font-size:11.5px;color:var(--dim)}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;font-weight:500;color:var(--faint);text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.link{cursor:pointer}
+tr.link:hover td{background:#ffffff06}
+.r{text-align:right}
+.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}.faint{color:var(--faint)}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.pill{display:inline-block;padding:1px 7px;border-radius:2px;font-size:10.5px;font-weight:600;letter-spacing:.06em;border:1px solid transparent;line-height:1.5}
+.pill.good{color:var(--good);background:#4fae8014;border-color:#4fae8055}
+.pill.bad{color:var(--bad);background:#e0564e14;border-color:#e0564e55}
+.pill.warn{color:var(--warn);background:#d4a23c14;border-color:#d4a23c55}
+.pill.dim{color:var(--dim);background:#ffffff08;border-color:var(--border2)}
+.pill.blue{color:var(--accent);background:#4a90d914;border-color:#4a90d955}
+button,.btn{font:inherit;font-weight:500;font-size:12.5px;padding:0 12px;height:30px;border-radius:var(--r);border:1px solid var(--border2);background:transparent;color:var(--text);cursor:pointer}
+button:hover{background:#ffffff0a;border-color:#4a4f59}
+button:disabled{opacity:.4;cursor:default}
+button:disabled:hover{background:transparent;border-color:var(--border2)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#0a1018;font-weight:600}
+button.primary:hover{background:#5b9de2;border-color:#5b9de2}
+button.danger{color:var(--bad)}
+button.ghost{border-color:transparent;color:var(--dim)}
+button.ghost:hover{color:var(--text);background:#ffffff0a}
+input,textarea,select{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--border2);border-radius:var(--r);padding:0 10px;height:30px;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;padding:0}
+textarea{width:100%;height:auto;min-height:380px;padding:10px 12px;font:12.5px/1.55 var(--mono);resize:vertical;tab-size:2;white-space:pre}
+.banner{border-radius:var(--r);padding:12px 16px;margin-bottom:14px;border:1px solid var(--border);border-left-width:3px;background:var(--surface);color:var(--text)}
+.banner.good{border-left-color:var(--good)}
+.banner.bad{border-left-color:var(--bad)}
+.banner.warn{border-left-color:var(--warn)}
+.banner.dim{border-left-color:var(--border2)}
+.banner b{font-size:14px;display:block;font-weight:600;margin-bottom:1px}
+.banner.warn b{font-size:13px}
+.bar{height:4px;border-radius:1px;background:var(--hi);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.chart{position:relative;height:110px;display:flex;gap:1px;align-items:stretch;border-bottom:1px solid var(--border2);margin-top:34px;background:linear-gradient(var(--border) 1px,transparent 1px) 0 0/100% 33.3%}
+.chart .c{flex:1;position:relative;display:flex;align-items:flex-end}
+.chart .c:hover{background:#ffffff0d}
+.chart .c i{display:block;width:100%;opacity:.85}
+.chart .c:last-child i{opacity:1}
+.chart .t{display:none;position:absolute;top:-30px;white-space:nowrap;background:var(--hi);border:1px solid var(--border2);border-radius:var(--r);padding:3px 8px;font:11.5px var(--mono);z-index:5}
+.chart .c:hover .t{display:block}
+.chart .c.l .t{left:0}.chart .c.rt .t{right:0}
+.axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:6px}
+.share{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12.5px}
+.share .tr{flex:1;height:4px;border-radius:1px;background:var(--hi);overflow:hidden}
+.share .tr i{display:block;height:100%}
+.empty{color:var(--faint);padding:16px 4px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--hi);border:1px solid var(--border2);border-left:3px solid var(--accent);border-radius:var(--r);padding:10px 14px;max-width:420px;z-index:20}
+.toast.bad{border-left-color:var(--bad)}
+.login{max-width:340px;margin:12vh auto;padding:0 20px;width:100%}
+label.f{display:block;font-size:11.5px;color:var(--dim);margin:12px 0 5px}
+.err{color:var(--bad);font-size:12.5px;margin-top:8px;white-space:pre-wrap}
+.ok{color:var(--good);font-size:12.5px;margin-top:8px}
+</style>
+</head>
+<body>
+<nav id="side">
+  <div class="brand"><span class="logo"></span>stressr</div>
+  <div class="cap">WORKSPACE</div>
+  <a class="nav" id="nav-home" href="#/">Scenarios</a>
+  <a class="nav" id="nav-runs" href="#/runs">Runs</a>
+  <div id="status"><b><span class="dot"></span>Server ready</b><span id="ver"></span></div>
+</nav>
+<main id="main"></main>
+<script>
+"use strict";
+const $main = document.getElementById("main");
+let token = localStorage.getItem("stressr-token") || "";
+let timer = null;
+
+// ---------- tiny DOM helper: every string goes in as text, never as markup
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "style") e.setAttribute("style", v);
+    else if (v === true) e.setAttribute(k, "");
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const clear = (e) => { while (e.firstChild) e.removeChild(e.firstChild); return e; };
+
+// ---------- formatting
+const num = (n) => Math.round(n).toLocaleString("en-US");
+function ms(v) {
+  if (v == null || isNaN(v)) return "-";
+  if (v >= 1000) return (v / 1000).toFixed(2) + " s";
+  if (v >= 100) return Math.round(v) + " ms";
+  if (v >= 10) return v.toFixed(1) + " ms";
+  return v.toFixed(2) + " ms";
+}
+const msUs = (us) => ms(us / 1000);
+function dur(s) {
+  s = Math.round(s);
+  if (s < 60) return s + "s";
+  if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s";
+  return Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m";
+}
+function when(id) {
+  const d = new Date(Number(id));
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const pct = (v) => v.toFixed(2) + "%";
+
+// ---------- API
+async function api(method, path, body) {
+  const headers = {};
+  if (token) headers["Authorization"] = "Bearer " + token;
+  let payload;
+  if (body !== undefined) {
+    if (typeof body === "string") { payload = body; headers["Content-Type"] = "text/plain"; }
+    else { payload = JSON.stringify(body); headers["Content-Type"] = "application/json"; }
+  }
+  const res = await fetch(path, { method, headers, body: payload });
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (res.status === 401) { showLogin(); throw new Error("sign in"); }
+  if (!res.ok) throw new Error((data && data.error) || "request failed (" + res.status + ")");
+  return data;
+}
+function toast(msg, bad) {
+  const t = h("div", { class: "toast" + (bad ? " bad" : "") }, msg);
+  document.body.append(t);
+  setTimeout(() => t.remove(), bad ? 6000 : 3000);
+}
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { if (e.message !== "sign in") toast(e.message, true); } };
+
+// ---------- shared pieces
+function verdict(m) {
+  if (m.state === "running") return h("span", { class: "pill blue" }, "RUNNING");
+  if (m.state === "error") return h("span", { class: "pill warn" }, "ERROR");
+  if (!m.has_checks) return h("span", { class: "pill dim" }, "NO CHECKS");
+  return h("span", { class: "pill " + (m.passed ? "good" : "bad") }, m.passed ? "PASS" : "FAIL");
+}
+function tile(k, v, n, cls) {
+  return h("div", { class: "card tile", style: "margin:0" }, h("div", { class: "k" }, k), h("div", { class: "v " + (cls || "") }, v), h("div", { class: "n" }, n));
+}
+function chart(title, values, color, fmt, totalSecs) {
+  const max = Math.max(...values, 1e-9);
+  const nice = niceMax(max);
+  const n = values.length;
+  const cols = values.map((v, i) => {
+    const at = totalSecs ? Math.round((i * totalSecs) / Math.max(n, 1)) + "s" : "run " + (i + 1);
+    return h("div", { class: "c " + (i * 2 < n ? "l" : "rt") },
+      h("span", { class: "t" }, at + "   " + fmt(v)),
+      h("i", { style: `height:${Math.max(1, (v / nice) * 100)}%;background:${color}` }));
+  });
+  return h("div", { class: "card", style: "margin:0" },
+    h("div", { class: "row", style: "justify-content:space-between" }, h("h2", {}, title), h("span", { class: "mono dim" }, "max " + fmt(nice))),
+    n ? h("div", { class: "chart" }, cols) : h("div", { class: "empty" }, "Waiting for data..."),
+    h("div", { class: "axis" }, h("span", {}, totalSecs === 0 ? "oldest" : "0s"), h("span", {}, totalSecs === 0 ? "newest" : totalSecs ? dur(totalSecs) : "")));
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.5, 2, 3, 5, 7.5, 10]) if (v <= m * p) return m * p;
+  return 10 * p;
+}
+const palette = { blue: "#4a86c5", amber: "#b98a2e", red: "#d9534c" };
+
+// ---------- login
+function showLogin(msg) {
+  clearInterval(timer);
+  const input = h("input", { type: "password", placeholder: "Access token", autocomplete: "current-password", style: "width:100%" });
+  const err = h("div", { class: "err" }, msg || "");
+  const go = async () => {
+    token = input.value.trim();
+    localStorage.setItem("stressr-token", token);
+    try { await api("GET", "/api/scenarios"); route(); } catch (e) { if (e.message !== "sign in") err.textContent = e.message; else err.textContent = "That token was not accepted."; }
+  };
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  clear($main).append(h("div", { class: "login" },
+    h("h1", {}, "Sign in"), h("div", { class: "sub" }, "This server needs an access token."),
+    h("label", { class: "f" }, "Token"), input, h("div", { class: "row", style: "margin-top:14px" }, h("button", { class: "primary", onclick: go }, "Continue")), err));
+  input.focus();
+}
+
+// ---------- pages
+async function pageHome() {
+  const [sc, runs] = await Promise.all([api("GET", "/api/scenarios"), api("GET", "/api/runs?limit=8")]);
+  const rows = sc.scenarios.map((s) => {
+    const last = s.last_run;
+    return h("tr", { class: "link", onclick: () => (location.hash = "#/scenario/" + encodeURIComponent(s.name)) },
+      h("td", {}, h("b", {}, s.name), s.valid === false ? h("div", { class: "bad", style: "font-size:12px" }, s.error) : null),
+      h("td", { class: "dim mono" }, s.target || ""),
+      h("td", { class: "dim" }, s.duration_secs != null ? dur(s.duration_secs) : ""),
+      h("td", {}, last ? verdict(last) : h("span", { class: "faint" }, "never run")),
+      h("td", { class: "dim" }, last ? when(last.id) : ""),
+      h("td", { class: "r" }, h("button", { disabled: s.valid === false, onclick: guard(async (e) => { e.stopPropagation(); const r = await api("POST", "/api/runs", { scenario: s.name }); location.hash = "#/run/" + r.id; }) }, "Run")));
+  });
+  clear($main).append(
+    h("div", { class: "head" }, h("div", {}, h("h1", {}, "Scenarios"), h("div", { class: "sub" }, "Saved load tests. Run one, or open it to edit, schedule and compare.")),
+      h("button", { class: "primary", onclick: () => (location.hash = "#/scenario/new") }, "New scenario")),
+    h("div", { class: "card" }, rows.length
+      ? h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Target", "Length", "Last result", "When", ""].map((x) => h("th", {}, x)))), h("tbody", {}, rows))
+      : h("div", { class: "empty" }, "No scenarios yet. Create one to get started.")),
+    h("h2", { style: "margin:24px 0 10px" }, "Recent runs"), runsTable(runs.runs));
+}
+
+function runsTable(list, opts) {
+  opts = opts || {};
+  if (!list.length) return h("div", { class: "card" }, h("div", { class: "empty" }, "No runs yet."));
+  if (opts.compact) {
+    return h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Result"), h("th", {}, "When"), h("th", { class: "r" }, "p99"))),
+      h("tbody", {}, list.map((m) => h("tr", { class: "link", onclick: () => (location.hash = "#/run/" + m.id) },
+        h("td", {}, verdict(m)), h("td", { class: "dim", style: "white-space:nowrap" }, when(m.id)), h("td", { class: "r mono" }, m.state === "done" ? msUs(m.p99_us) : ""))))));
+  }
+  const sel = opts.select;
+  const rows = list.map((m) => h("tr", { class: "link", onclick: () => (location.hash = "#/run/" + m.id) },
+    sel ? h("td", { onclick: (e) => e.stopPropagation(), style: "width:30px" }, h("input", { type: "checkbox", style: "width:auto", checked: sel.has(m.id), onchange: (e) => { e.target.checked ? sel.add(m.id) : sel.delete(m.id); opts.onselect && opts.onselect(); } })) : null,
+    h("td", {}, verdict(m)),
+    h("td", {}, m.scenario, m.trigger === "schedule" ? h("span", { class: "pill dim", style: "margin-left:8px" }, "SCHEDULED") : null),
+    h("td", { class: "dim" }, when(m.id)),
+    h("td", { class: "r mono" }, m.state === "done" ? num(m.requests) : ""),
+    h("td", { class: "r mono" }, m.state === "done" ? msUs(m.p99_us) : ""),
+    h("td", { class: "r mono " + (m.error_pct > 0 ? "bad" : "dim") }, m.state === "done" ? pct(m.error_pct) : "")));
+  return h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, [sel ? "" : null, "Result", "Scenario", "When", "Requests", "p99", "Errors"].filter((x) => x !== null).map((x, i) => h("th", { class: i >= (sel ? 4 : 3) ? "r" : "" }, x)))), h("tbody", {}, rows)));
+}
+
+async function pageRuns() {
+  const runs = await api("GET", "/api/runs?limit=200");
+  const sel = new Set();
+  const btn = h("button", { class: "primary", disabled: true, onclick: () => { const [a, b] = [...sel].sort(); location.hash = `#/compare/${a}/${b}`; } }, "Compare selected");
+  const hint = h("span", { class: "dim" }, "Tick two runs to compare them.");
+  const update = () => { btn.disabled = sel.size !== 2; hint.textContent = sel.size === 2 ? "Two runs selected." : sel.size === 1 ? "Tick one more run." : "Tick two runs to compare them."; };
+  clear($main).append(h("div", { class: "head" }, h("div", {}, h("h1", {}, "Runs"), h("div", { class: "sub" }, "Every finished run is kept here.")), h("div", { class: "row" }, hint, btn)),
+    runsTable(runs.runs, { select: sel, onselect: update }));
+}
+
+async function pageScenario(name) {
+  const isNew = name === "new";
+  let data = { name: "", yaml: STARTER, baseline: null, schedules: [] };
+  if (!isNew) data = await api("GET", "/api/scenarios/" + encodeURIComponent(name));
+  const runs = isNew ? { runs: [] } : await api("GET", "/api/runs?scenario=" + encodeURIComponent(name) + "&limit=60");
+  const nameIn = h("input", { placeholder: "name, e.g. checkout", value: data.name, disabled: !isNew, style: "width:240px" });
+  const ta = h("textarea", { spellcheck: "false" }); ta.value = data.yaml;
+  const msg = h("div", {});
+  const setMsg = (text, cls) => { msg.className = cls; msg.textContent = text; };
+  const validate = guard(async () => {
+    try { const v = await api("POST", "/api/validate", ta.value); setMsg(`Valid. Target ${v.target}, ${dur(v.duration_secs)}.` + (v.warnings.length ? "\n" + v.warnings.join("\n") : ""), "ok"); }
+    catch (e) { if (e.message === "sign in") throw e; setMsg(e.message, "err"); }
+  });
+  const save = guard(async () => {
+    const n = (isNew ? nameIn.value : name).trim();
+    try { await api("PUT", "/api/scenarios/" + encodeURIComponent(n), ta.value); toast("Saved"); if (isNew) location.hash = "#/scenario/" + encodeURIComponent(n); else setMsg("Saved.", "ok"); }
+    catch (e) { if (e.message === "sign in") throw e; setMsg(e.message, "err"); }
+  });
+  const run = guard(async () => { await save(); const r = await api("POST", "/api/runs", { scenario: (isNew ? nameIn.value : name).trim() }); location.hash = "#/run/" + r.id; });
+  const remove = guard(async () => { if (!confirm("Delete scenario " + name + " and its schedules?")) return; await api("DELETE", "/api/scenarios/" + encodeURIComponent(name)); location.hash = "#/"; });
+
+  const done = runs.runs.filter((m) => m.state === "done").reverse();
+  const trend = done.length > 1 ? chart("p99 across runs (oldest to newest)", done.map((m) => m.p99_us / 1000), palette.amber, ms, 0) : null;
+
+  const every = h("input", { placeholder: "6h", value: "6h", style: "width:80px" });
+  const schedBox = isNew ? null : h("div", { class: "card" }, h("h2", {}, "Schedule"), h("div", { class: "sub" }, "Run this automatically. Minimum 1 minute, e.g. 30m, 6h, 1d."),
+    ...data.schedules.map((s) => h("div", { class: "row", style: "justify-content:space-between;margin:6px 0" }, h("span", { class: "mono" }, "every " + dur(s.every_secs)), h("button", { class: "ghost danger", onclick: guard(async () => { await api("DELETE", "/api/schedules/" + s.id); route(); }) }, "Remove"))),
+    h("div", { class: "row", style: "margin-top:10px" }, every, h("button", { onclick: guard(async () => { await api("POST", "/api/schedules", { scenario: name, every: every.value }); route(); }) }, "Add")));
+
+  clear($main).append(
+    h("div", { class: "head" }, h("div", {}, h("h1", {}, isNew ? "New scenario" : name), h("div", { class: "sub" }, isNew ? "Write the scenario in YAML, validate it, then save and run." : (data.target || ""))),
+      h("div", { class: "row" }, isNew ? nameIn : null, h("button", { onclick: validate }, "Validate"), h("button", { onclick: save }, "Save"), h("button", { class: "primary", onclick: run }, "Save and run"), isNew ? null : h("button", { class: "ghost danger", onclick: remove }, "Delete"))),
+    h("div", { class: "grid g21" },
+      h("div", {}, h("div", { class: "card" }, ta, msg), trend ? h("div", { style: "margin-bottom:16px" }, trend) : null),
+      h("div", {}, schedBox,
+        isNew ? null : h("div", { class: "card" }, h("h2", {}, "Baseline"), h("div", { class: "sub" }, "The run new results are compared against."),
+          data.baseline ? h("a", { class: "mono", href: "#/run/" + data.baseline }, "run " + when(data.baseline)) : h("span", { class: "faint" }, "None yet. Open a good run and choose Set as baseline.")),
+        isNew ? null : h("h2", { style: "margin:4px 0 10px" }, "History"), isNew ? null : runsTable(runs.runs.slice(0, 12), { compact: true }))));
+}
+
+const STARTER = `config:
+  target: https://example.com
+  phases:
+    - name: steady
+      duration: 30s
+      arrivalRate: 5
+  ensure:
+    maxErrorRate: 1
+    thresholds:
+      - http.response_time.p99: 800
+scenarios:
+  - flow:
+      - get: { url: /, name: home }
+`;
+
+function renderReport(m, r, samples, isBaseline) {
+  const failedAll = r.requests > 0 && r.failed_requests === r.requests;
+  const c = r.overall.corrected, s = r.overall.service;
+  const checkRows = r.checks.map((k) => h("tr", {}, h("td", {}, h("span", { class: "pill " + (k.passed ? "good" : "bad") }, k.passed ? "PASS" : "FAIL")), h("td", {}, k.name), h("td", { class: "r mono dim" }, "limit " + k.limit), h("td", { class: "r mono" }, "actual " + k.actual.toFixed(2))));
+  const lat = ["min", "p50", "p90", "p99", "p999", "max"].map((k) => h("tr", {}, h("td", {}, k === "p999" ? "p99.9" : k), h("td", { class: "r mono" }, ms(c[k + "_ms"])), h("td", { class: "r mono dim" }, ms(s[k + "_ms"]))));
+  const codes = Object.entries(r.overall.status);
+  const totalCodes = codes.reduce((a, [, n]) => a + n, 0) || 1;
+  const codeRows = codes.map(([k, n]) => h("div", { class: "share" }, h("span", { style: "width:42px" }, k), h("div", { class: "tr" }, h("i", { style: `width:${(n / totalCodes) * 100}%;background:${Number(k) >= 400 ? "var(--bad)" : "var(--good)"}` })), h("span", { class: "mono dim" }, num(n) + "  (" + ((n / totalCodes) * 100).toFixed(1) + "%)")));
+  const causeTotal = r.error_causes.reduce((a, x) => a + x.count, 0) || 1;
+  const maxP99 = Math.max(...r.by_label.map((x) => x.corrected.p99_ms), 1e-9);
+  const labelRows = r.by_label.map((x) => h("tr", {}, h("td", {}, x.name), h("td", { class: "r mono" }, num(x.requests)), h("td", { class: "r mono " + (x.errors ? "bad" : "dim") }, num(x.errors)), h("td", { class: "r mono" }, ms(x.corrected.p50_ms)), h("td", { class: "r mono" }, ms(x.corrected.p99_ms)), h("td", { style: "width:120px" }, h("div", { class: "bar", style: "margin:0" }, h("i", { style: `width:${(x.corrected.p99_ms / maxP99) * 100}%;background:var(--warn)` })))));
+  const dl = guard(async () => {
+    const res = await fetch("/api/runs/" + m.id + "/result", { headers: token ? { Authorization: "Bearer " + token } : {} });
+    const url = URL.createObjectURL(await res.blob());
+    const a = h("a", { href: url, download: "stressr-" + m.scenario + "-" + m.id + ".json" }); document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+  return [
+    h("div", { class: "banner " + (!r.checks.length ? "dim" : r.passed ? "good" : "bad") },
+      h("b", { class: !r.checks.length ? "" : r.passed ? "good" : "bad" }, !r.checks.length ? "No pass criteria set" : r.passed ? "Passed" : "Failed"),
+      !r.checks.length ? "Add ensure rules to the scenario to get a verdict." : r.passed ? `All ${r.checks.length} checks are within their limits.` : `${r.checks.filter((k) => !k.passed).length} of ${r.checks.length} checks exceeded their limit.`,
+      r.stopped_early ? h("span", { class: "pill warn", style: "margin-left:12px" }, "STOPPED EARLY") : null),
+    failedAll ? h("div", { class: "banner warn" }, h("b", {}, "Every request failed"), (r.error_causes[0] ? "Most common cause: " + r.error_causes[0].cause + ". " : "The server answered with errors every time. ") + "The latency numbers below describe the failures, not a working service.") : null,
+    h("div", { class: "grid g5", style: "margin-bottom:16px" },
+      tile("Requests", num(r.requests), "in " + dur(r.wall_secs)), tile("Throughput", r.overall.rps.toFixed(r.overall.rps < 10 ? 1 : 0) + "/s", "average"),
+      tile("Errors", pct(r.error_rate_pct), num(r.failed_requests) + " failed", r.failed_requests ? "bad" : "good"), tile("p50", ms(c.p50_ms), "median"), tile("p99", ms(c.p99_ms), "max " + ms(c.max_ms))),
+    h("div", { class: "grid g2", style: "margin-bottom:16px" }, chart("Throughput over time", samples.map((x) => x.rps), palette.blue, (v) => v.toFixed(v < 10 ? 1 : 0) + "/s", r.wall_secs), chart("p99 latency over time", samples.map((x) => x.p99_ms), palette.amber, ms, r.wall_secs)),
+    h("div", { class: "grid g2" },
+      h("div", {}, h("div", { class: "card" }, h("h2", {}, "Latency"), h("div", { class: "sub" }, "Corrected counts waiting behind a slow server; service is the request alone."), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", { class: "r" }, "Corrected"), h("th", { class: "r" }, "Service"))), h("tbody", {}, lat))),
+        h("div", { class: "card" }, h("h2", {}, "Status codes"), h("div", { class: "sub" }, "How the server answered."), codes.length ? codeRows : h("div", { class: "empty" }, "No responses were received.")),
+        r.error_causes.length ? h("div", { class: "card" }, h("h2", {}, "Why requests failed"), h("div", { class: "sub" }, "Requests that got no response at all."), r.error_causes.map((x) => h("div", { class: "share" }, h("span", { style: "flex:none;min-width:150px" }, x.cause), h("div", { class: "tr" }, h("i", { style: `width:${(x.count / causeTotal) * 100}%;background:var(--bad)` })), h("span", { class: "mono dim" }, num(x.count))))) : null),
+      h("div", {}, r.checks.length ? h("div", { class: "card" }, h("h2", { style: "margin-bottom:8px" }, "Pass criteria"), h("table", {}, h("tbody", {}, checkRows))) : null,
+        h("div", { class: "card" }, h("h2", { style: "margin-bottom:8px" }, "Details"), [["Users started", r.vus_started], ["Users completed", r.vus_completed], ["Users aborted", r.vus_aborted], ["Failed checks (expect)", r.expect_failures], ["Capture failures", r.capture_failures]].map(([k, v]) => h("div", { class: "row", style: "justify-content:space-between;padding:5px 0" }, h("span", { class: "dim" }, k), h("span", { class: "mono" }, num(v))))))),
+    h("div", { class: "card" }, h("h2", {}, "Requests"), h("div", { class: "sub" }, "Latency per request, corrected."), h("table", {}, h("thead", {}, h("tr", {}, ["Request", "Count", "Errors", "p50", "p99", ""].map((x, i) => h("th", { class: i && i < 5 ? "r" : "" }, x)))), h("tbody", {}, labelRows))),
+    h("div", { class: "row" }, h("button", { onclick: dl }, "Download result (JSON)")),
+  ];
+}
+
+async function pageRun(id) {
+  const draw = async () => {
+    let v;
+    try { v = await api("GET", "/api/runs/" + id); } catch (e) { clearInterval(timer); if (e.message !== "sign in") clear($main).append(h("div", { class: "card" }, h("div", { class: "err" }, e.message))); return false; }
+    const m = v.meta;
+    const head = (extra) => h("div", { class: "head" }, h("div", {}, h("h1", {}, m.scenario), h("div", { class: "sub" }, [when(m.id), m.environment ? "env " + m.environment : null, m.target ? "target " + m.target : null, m.trigger === "schedule" ? "scheduled" : null].filter(Boolean).join("  ·  "))), h("div", { class: "row" }, extra));
+    if (m.state === "running") {
+      const p = (v.live && v.live.progress) || null;
+      const frac = p && p.planned ? Math.min(1, p.elapsed / p.planned) : 0;
+      const samples = (v.live && v.live.samples) || [];
+      clear($main).append(
+        head([verdict(m), h("button", { class: "danger", onclick: guard(async () => { await api("POST", "/api/runs/" + id + "/stop"); toast("Stopping..."); }) }, "Stop")]),
+        h("div", { class: "card" }, h("div", { class: "row", style: "justify-content:space-between" }, h("span", {}, p ? `${dur(p.elapsed)} of ${dur(p.planned)}` : "Starting..."), h("span", { class: "dim mono" }, p ? `${num(p.arrivals_started)} of ${num(p.arrivals_planned)} users` : "")), h("div", { class: "bar" }, h("i", { style: `width:${frac * 100}%` }))),
+        h("div", { class: "grid g5", style: "margin-bottom:16px" }, tile("Requests", p ? num(p.requests) : "-", "so far"), tile("Throughput", p ? p.rps.toFixed(0) + "/s" : "-", "last second"), tile("Errors", p ? num(p.failed) : "-", "failed", p && p.failed ? "bad" : "good"), tile("p99", p && p.p99_ms != null ? ms(p.p99_ms) : "-", "last second"), tile("In flight", p ? num(p.in_flight) : "-", "requests")),
+        h("div", { class: "grid g2" }, chart("Throughput over time", samples.map((x) => x.rps), palette.blue, (x) => x.toFixed(0) + "/s", p ? p.planned : 0), chart("p99 latency over time", samples.map((x) => x.p99_ms), palette.amber, ms, p ? p.planned : 0)));
+      return true;
+    }
+    clearInterval(timer);
+    if (m.state === "error") { clear($main).append(head(verdict(m)), h("div", { class: "banner warn" }, h("b", {}, "The run could not complete"), m.error || "Unknown error")); return false; }
+    const actions = [verdict(m)];
+    if (v.is_baseline) actions.push(h("span", { class: "pill blue" }, "BASELINE"));
+    else actions.push(h("button", { onclick: guard(async () => { await api("PUT", "/api/scenarios/" + encodeURIComponent(m.scenario) + "/baseline", { run: m.id }); toast("Set as the baseline for " + m.scenario); route(); }) }, "Set as baseline"));
+    actions.push(h("button", { onclick: guard(async () => { const r = await api("POST", "/api/runs", { scenario: m.scenario, environment: m.environment || undefined, target: m.target || undefined }); location.hash = "#/run/" + r.id; }) }, "Run again"));
+    if (!v.is_baseline) actions.push(h("button", { onclick: () => (location.hash = "#/compare/-/" + m.id) }, "Compare with baseline"));
+    actions.push(h("button", { class: "ghost danger", onclick: guard(async () => { if (!confirm("Delete this run?")) return; await api("DELETE", "/api/runs/" + m.id); location.hash = "#/scenario/" + encodeURIComponent(m.scenario); }) }, "Delete"));
+    clear($main).append(head(actions), ...renderReport(m, v.report, v.samples || [], v.is_baseline).filter(Boolean));
+    return false;
+  };
+  const running = await draw();
+  if (running) timer = setInterval(draw, 1000);
+}
+
+async function pageCompare(base, run) {
+  const bp = h("input", { placeholder: "e.g. 20", style: "width:80px", value: sessionStorage.getItem("cmp-p99") || "" });
+  const be = h("input", { placeholder: "e.g. 1", style: "width:80px", value: sessionStorage.getItem("cmp-err") || "" });
+  const load = async () => {
+    sessionStorage.setItem("cmp-p99", bp.value); sessionStorage.setItem("cmp-err", be.value);
+    const q = new URLSearchParams({ run });
+    if (base !== "-") q.set("base", base);
+    if (bp.value) q.set("max_p99_pct", bp.value);
+    if (be.value) q.set("max_error_pts", be.value);
+    let c;
+    try { c = await api("GET", "/api/compare?" + q); } catch (e) { if (e.message !== "sign in") clear($main).append(h("div", { class: "card" }, h("div", { class: "err" }, e.message))); return; }
+    const fmt = (r, v) => ({ count: num(v), per_second: v.toFixed(1) + "/s", percent: pct(v), ms: ms(v) }[r.unit]);
+    const change = (r) => {
+      if (r.change == null) return r.candidate > 0 ? h("span", { class: "warn" }, "new") : h("span", { class: "faint" }, "-");
+      const cls = r.breached ? "bad" : r.worse ? "bad" : r.better ? "good" : "dim";
+      const arrow = Math.abs(r.change) < 0.05 ? "" : r.change > 0 ? "▲ " : "▼ ";
+      return h("span", { class: cls, style: "font-weight:600" }, arrow + (r.change >= 0 ? "+" : "") + r.change.toFixed(r.unit === "percent" ? 2 : 1) + (r.unit === "percent" ? " pts" : "%"), r.breached ? " (over limit)" : "");
+    };
+    const card = (role, m) => h("a", { class: "card", href: "#/run/" + m.id, style: "margin:0;display:block" }, h("div", { class: "row", style: "justify-content:space-between" }, h("span", { class: "faint", style: "font-size:11px;letter-spacing:.05em" }, role.toUpperCase()), verdict(m)), h("div", { style: "font-weight:600;margin:6px 0" }, m.scenario), h("div", { class: "dim", style: "font-size:12px" }, `${when(m.id)}  ·  ${num(m.requests)} requests  ·  ${dur(m.wall_secs)}`));
+    const rows = c.rows.map((r) => h("tr", {}, h("td", {}, r.name), h("td", { class: "r mono dim" }, fmt(r, r.base)), h("td", { class: "r mono" }, fmt(r, r.candidate)), h("td", { class: "r mono" }, change(r))));
+    const reqRows = c.requests.map((r) => { const ch = r.base_p99_ms && r.candidate_p99_ms != null ? ((r.candidate_p99_ms - r.base_p99_ms) / r.base_p99_ms) * 100 : null; return h("tr", {}, h("td", {}, r.name), h("td", { class: "r mono dim" }, r.base_p99_ms != null ? ms(r.base_p99_ms) : "-"), h("td", { class: "r mono" }, r.candidate_p99_ms != null ? ms(r.candidate_p99_ms) : "-"), h("td", { class: "r mono " + (ch == null || Math.abs(ch) < 2 ? "dim" : ch > 0 ? "bad" : "good") }, ch == null ? "-" : (ch >= 0 ? "+" : "") + ch.toFixed(1) + "%")); });
+    clear($main).append(...[
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Compare runs"), h("div", { class: "sub" }, "Green means the candidate is better than the baseline.")), h("button", { onclick: () => history.back() }, "Back")),
+      h("div", { class: "grid g2", style: "margin-bottom:16px" }, card("Baseline", c.base), card("Candidate", c.run)),
+      h("div", { class: "card" }, h("div", { class: "row" }, h("span", { class: "dim" }, "Fail when p99 grows more than"), bp, h("span", { class: "dim" }, "% or errors grow more than"), be, h("span", { class: "dim" }, "points"), h("button", { onclick: load }, "Apply"))),
+      c.breaches.length ? h("div", { class: "banner bad" }, h("b", { class: "bad" }, "Over the limit"), c.breaches.map((b) => h("div", {}, b))) : (bp.value || be.value) ? h("div", { class: "banner good" }, h("b", { class: "good" }, "Within limits")) : null,
+      h("div", { class: "card" }, h("h2", {}, "Overview"), h("div", { class: "sub" }, "Corrected latency, from the intended start of each request."), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", { class: "r" }, "Baseline"), h("th", { class: "r" }, "Candidate"), h("th", { class: "r" }, "Change"))), h("tbody", {}, rows))),
+      h("div", { class: "card" }, h("h2", {}, "Requests"), h("div", { class: "sub" }, "p99 for each request."), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", { class: "r" }, "Baseline"), h("th", { class: "r" }, "Candidate"), h("th", { class: "r" }, "Change"))), h("tbody", {}, reqRows)))].filter(Boolean));
+  };
+  await load();
+}
+
+// ---------- routing
+async function route() {
+  clearInterval(timer);
+  const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  document.getElementById("nav-home").classList.toggle("on", !parts[0] || parts[0] === "scenario");
+  document.getElementById("nav-runs").classList.toggle("on", ["runs", "run", "compare"].includes(parts[0]));
+  try {
+    if (!parts[0]) await pageHome();
+    else if (parts[0] === "runs") await pageRuns();
+    else if (parts[0] === "scenario" && parts[1]) await pageScenario(parts[1]);
+    else if (parts[0] === "run" && parts[1]) await pageRun(parts[1]);
+    else if (parts[0] === "compare" && parts[1] && parts[2]) await pageCompare(parts[1], parts[2]);
+    else clear($main).append(h("div", { class: "card" }, "Page not found."));
+  } catch (e) { if (e.message !== "sign in") clear($main).append(h("div", { class: "card" }, h("div", { class: "err" }, e.message))); }
+}
+window.addEventListener("hashchange", route);
+fetch("/api/health").then((r) => r.json()).then((j) => { document.getElementById("ver").textContent = "stressr " + j.version; }).catch(() => {});
+route();
+</script>
+</body>
+</html>

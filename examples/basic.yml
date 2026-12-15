@@ -1,0 +1,57 @@
+# stressr scenario. Validate with: stressr validate examples/basic.yml
+config:
+  target: https://example.com
+  phases:
+    - name: warm up
+      duration: 30s
+      arrivalRate: 5
+      rampTo: 50
+    - name: sustained
+      duration: 2m
+      arrivalRate: 50
+    - pause: 10s
+  defaults:
+    headers:
+      user-agent: stressr
+  http:
+    timeout: 10s
+  variables:
+    tenant: [acme, globex]
+  ensure:
+    maxErrorRate: 1
+    thresholds:
+      - http.response_time.p99: 500
+      - http.response_time.median: 150
+
+scenarios:
+  - name: browse and view
+    weight: 4
+    flow:
+      - get:
+          url: /products
+          expect:
+            - statusCode: 200
+            - contentType: json
+          capture:
+            - json: $.items[0].id
+              as: productId
+      - think: 2
+      - get:
+          url: /products/{{ productId }}
+          qs:
+            tenant: "{{ tenant }}"
+  - name: checkout
+    weight: 1
+    flow:
+      - post:
+          url: /cart
+          json:
+            product: "{{ $randomNumber(1, 100) }}"
+            qty: 1
+          capture:
+            json: $.cartId
+            as: cartId
+      - loop:
+          - get:
+              url: /cart/{{ cartId }}
+        count: 3

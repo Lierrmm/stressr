@@ -1,0 +1,46 @@
+name: Windows app
+
+# Builds the desktop app and the command-line tool for Windows and uploads them as an
+# artifact (Actions tab -> this run -> Artifacts). Runs on pushes to main and on demand.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Test builds favour build time over the last bit of speed: no LTO, parallel code generation.
+env:
+  CARGO_PROFILE_RELEASE_LTO: "off"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            crates/stressr-ui
+      - name: Build command-line tool
+        run: cargo build --release --locked -p stressr-cli
+      - name: Build desktop app
+        working-directory: crates/stressr-ui
+        run: cargo build --release --locked
+      - name: Collect
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory stressr-windows | Out-Null
+          Copy-Item crates/stressr-ui/target/release/stressr-ui.exe stressr-windows/
+          Copy-Item target/release/stressr.exe stressr-windows/
+          Copy-Item README.md, LICENSE stressr-windows/
+          Copy-Item examples stressr-windows/ -Recurse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stressr-windows
+          path: stressr-windows
