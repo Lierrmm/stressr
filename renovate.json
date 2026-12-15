@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/London",
+  "schedule": ["before 6am on monday"],
+  "platformCommit": "enabled",
+  "prConcurrentLimit": 5,
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "One weekly pull request for all minor and patch updates of the Rust crates",
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "rust crates (minor and patch)"
+    },
+    {
+      "description": "The desktop app has its own lockfile and a pinned GPUI; keep its updates apart",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["crates/stressr-ui/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "desktop app dependencies"
+    },
+    {
+      "description": "Major versions can break the build: wait for approval on the dependency dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "GitHub Actions updates in one pull request",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    }
+  ]
+}
